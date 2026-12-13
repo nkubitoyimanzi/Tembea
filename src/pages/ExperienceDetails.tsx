@@ -374,7 +374,7 @@ function ExperienceDetails() {
 
                   
                   <a
-                    href={`https://wa.me{experience.provider.whatsapp.replace(
+                    href={`https://wa.me/{experience.provider.whatsapp.replace(
                       /\D/g,
                       ''
                     )}?text=${encodeURIComponent(

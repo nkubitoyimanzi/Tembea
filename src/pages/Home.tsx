@@ -6,7 +6,11 @@ import {
   type Experience,
   type Province,
   type Guide,
+  MOCK_EXPERIENCES,
+  MOCK_PROVINCES,
+  MOCK_GUIDES,
 } from '../data/mockData'
+
 
 const API_BASE_URL = 'http://localhost:5000/api'
 
@@ -65,8 +69,8 @@ function getProvinceStyle(text: string) {
     return {
       unselected: 'bg-[#F26B2A] hover:opacity-90',
       selected: 'bg-[#F26B2A] ring-4 ring-[#F26B2A]/40',
-      title: 'text-white',
-      subtitle: 'text-white/90',
+      title: 'text-black',
+      subtitle: 'text-black',
       avatar: 'bg-[#F26B2A] text-white',
     }
   }
@@ -91,7 +95,8 @@ function getInitials(name: string) {
     .slice(0, 2)
 }
 
-
+const simulateDelay = (ms: number) =>
+  new Promise((resolve) => setTimeout(resolve, ms))
 
 function Home() {
   const [search, setSearch] = useState('')
@@ -112,16 +117,10 @@ function Home() {
   const [guidesError, setGuidesError] = useState<string | null>(null)
 
 
-  useEffect(() => {
+    useEffect(() => {
     async function loadProvinces() {
-      try {
-        const response = await fetch(`${API_BASE_URL}/provinces`)
-        if (!response.ok) throw new Error('Failed to load provinces')
-        const data: Province[] = await response.json()
-        setProvince(data)
-      } catch (err) {
-        console.error('Error loading provinces:', err)
-      }
+      await simulateDelay(400)
+      setProvince(MOCK_PROVINCES)
     }
 
     loadProvinces()
@@ -129,24 +128,24 @@ function Home() {
 
 
 
-  useEffect(() => {
+useEffect(() => {
     async function loadGuides() {
       try {
         setIsLoadingGuides(true)
         setGuidesError(null)
+        await simulateDelay(600)
 
-        const params = new URLSearchParams()
-        if (selectedProvince !== 'All') {
-          params.append('province', selectedProvince)
-        }
+        const filtered =
+          selectedProvince === 'All'
+            ? MOCK_GUIDES
+            : MOCK_GUIDES.filter((guide) =>
+                guide.location
+                  .toLowerCase()
+                  .includes(selectedProvince.toLowerCase())
+              )
 
-        const response = await fetch(
-          `${API_BASE_URL}/guides?${params.toString()}`
-        )
-        if (!response.ok) throw new Error('Could not load guides.')
-
-        const data: Guide[] = await response.json()
-        setGuides(data.slice(0, 2))
+        
+        setGuides(filtered.slice(0, 2))
       } catch (err) {
         setGuidesError(
           err instanceof Error ? err.message : 'Something went wrong'
@@ -166,20 +165,22 @@ function Home() {
       try {
         setIsLoading(true)
         setError(null)
+        await simulateDelay(700)
 
-        const params = new URLSearchParams()
-        if (submittedSearch) params.append('search', submittedSearch)
-        if (selectedInterest !== 'All') {
-          params.append('category', selectedInterest)
-        }
+        const filtered = MOCK_EXPERIENCES.filter((item) => {
+          const matchesCategory =
+            selectedInterest === 'All' || item.category === selectedInterest
+          const matchesSearch =
+            !submittedSearch ||
+            item.title.toLowerCase().includes(submittedSearch.toLowerCase()) ||
+            item.location.toLowerCase().includes(submittedSearch.toLowerCase())
 
-        const response = await fetch(
-          `${API_BASE_URL}/experiences?${params.toString()}`
-        )
-        if (!response.ok) throw new Error('Could not load experiences.')
+          return matchesCategory && matchesSearch
+        })
+     
 
-        const data: Experience[] = await response.json()
-        setExperiences(data)
+
+        setExperiences(filtered.slice(0, 3))
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Something went wrong')
       } finally {
@@ -306,7 +307,7 @@ function Home() {
                     />
                     <div className="p-4">
                       <h3 className="text-xl font-bold">{experience.title}</h3>
-                      <p className="mt-2 text-gray-600">{experience.description}</p>
+                      
                       <p className="mt-3 text-sm text-gray-500">{experience.location}</p>
                       <p className="mt-2 font-bold text-green-800">
                         From RWF {experience.price.toLocaleString()} per person
@@ -355,7 +356,7 @@ function Home() {
                   }`}
               >
                 <h3 className={`font-bold ${style.title}`}>{province.name}</h3>
-                <p className="mt-1 text-sm text-gray-600">
+                <p className="mt-1 text-sm text-white">
                   {province.districtCount} Districts
                 </p>
               </button>
@@ -388,37 +389,46 @@ function Home() {
             No verified guides found in this province yet.
           </p>
         ) : (
-          <div className="mt-6 grid grid-cols-1 gap-2 md:grid-cols-2">
-            {guides.map((guide) => (
-              <article
-                key={guide.id}
-                className="flex items-center gap-4 rounded-2xl shadow-sm bg-white p-4"
-              >
+          <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2">
+  {guides.map((guide) => {
+    const style = getProvinceStyle(guide.location)
 
-                <img
-                  src={guide.avatar}
-                  alt={guide.name}
-                  className="h-20 w-20 shrink-0 rounded-full object-cover"
-                />
-
-
-                <div>
-                  <h3 className="text-xl font-bold text-gray-900">
-                    {guide.name}
-                  </h3>
-                  <p className="mt-1 text-sm text-gray-500">
-                    {guide.location}
-                  </p>
-
-                  {guide.isVerified && (
-                    <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-800">
-                      ✓ Identity Verified
-                    </span>
-                  )}
-                </div>
-              </article>
-            ))}
+    return (
+      <article
+        key={guide.id}
+        className="flex items-center gap-4 rounded-2xl shadow-sm bg-white p-4"
+      >
+        
+        {guide.avatar ? (
+          <img
+            src={guide.avatar}
+            alt={guide.name}
+            className="h-20 w-20 shrink-0 rounded-full object-cover"
+          />
+        ) : (
+          <div
+            className={`flex h-20 w-20 shrink-0 items-center justify-center rounded-full text-xl font-bold ${style.avatar}`}
+          >
+            {getInitials(guide.name)}
           </div>
+        )}
+
+        
+        <div>
+          <h3 className="text-xl font-bold text-gray-900">{guide.name}</h3>
+          <p className="mt-1 text-sm text-gray-500">{guide.location}</p>
+
+          {guide.isVerified && (
+            <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-800">
+              ✓ Identity Verified
+            </span>
+          )}
+        </div>
+      </article>
+    )
+  })}
+</div>
+
         )}
 
       </section>

@@ -11,7 +11,7 @@ function Navbar() {
     const isExperiencesActive = pathname.startsWith('/experiences')
 
     return (
-       <nav className="grid grid-cols-1 items-center justify-items-center gap-3 border-b border-gray-200 bg-white px-4 py-4 lg:grid-cols-[1fr_auto_1fr] lg:px-10">
+       <nav className="sticky top-0 z-50 grid grid-cols-1 items-center justify-items-center gap-3 border-b border-gray-200 bg-white px-4 py-4 lg:grid-cols-[1fr_auto_1fr] lg:px-10">
 
             <Link to="/" className="text-2xl font-bold text-green-800 lg:justify-self-start">
                 TEMBEA

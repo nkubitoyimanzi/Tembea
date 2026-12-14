@@ -4,6 +4,7 @@ import Navbar from "../components/Navbar";
 import { type Experience, MOCK_EXPERIENCES } from '../data/mockData'
 
 
+
 const API_BASE_URL = 'http://localhost:5000/api'
 
 const categoryOptions = [
@@ -36,9 +37,9 @@ type FilterState = {
   languages: string[]
 }
 
-function Experiences(){
+function Experiences() {
 
- const [draftCategories, setDraftCategories] = useState<string[]>([
+  const [draftCategories, setDraftCategories] = useState<string[]>([
     'Art & Culture',
   ])
 
@@ -47,7 +48,7 @@ function Experiences(){
   const [draftMaxBudget, setDraftMaxBudget] = useState<string>('')
   const [draftLanguages, setDraftLanguages] = useState<string[]>(['English'])
 
-    const [appliedFilters, setAppliedFilters] = useState<FilterState>({
+  const [appliedFilters, setAppliedFilters] = useState<FilterState>({
     categories: ['Art & Culture'],
     district: 'All Districts',
     minBudget: '',
@@ -78,7 +79,7 @@ function Experiences(){
 
   function handleApplyFilters(event: React.FormEvent) {
     event.preventDefault()
-    setCurrentPage(1) 
+    setCurrentPage(1)
     setAppliedFilters({
       categories: draftCategories,
       district: draftDistrict,
@@ -105,63 +106,66 @@ function Experiences(){
     setAppliedFilters(emptyFilters)
   }
 
-   useEffect(() => {
-    async function loadExperiences() {
-      try {
-        setIsLoading(true)
-        setError(null)
+useEffect(() => {
+  async function loadExperiences() {
+    try {
+      setIsLoading(true);
+      setError(null);
 
-        const params = new URLSearchParams()
+     
+      await new Promise((resolve) => setTimeout(resolve, 800));
 
-        if (appliedFilters.categories.length > 0) {
-          params.append('categories', appliedFilters.categories.join(','))
-        }
-        if (appliedFilters.district !== 'All Districts') {
-          params.append('district', appliedFilters.district)
-        }
-        if (appliedFilters.minBudget) {
-          params.append('minPrice', appliedFilters.minBudget)
-        }
-        if (appliedFilters.maxBudget) {
-          params.append('maxPrice', appliedFilters.maxBudget)
-        }
-        if (appliedFilters.languages.length > 0) {
-          params.append('languages', appliedFilters.languages.join(','))
-        }
+      const filtered = MOCK_EXPERIENCES.filter((item) => {
+        const matchesCategory =
+          appliedFilters.categories.length === 0 ||
+          appliedFilters.categories.includes(item.category);
 
-        params.append('sort', sortBy)
-        params.append('page', String(currentPage))
-        params.append('limit', String(cardsPerPage))
+        const matchesDistrict =
+          appliedFilters.district === 'All Districts' ||
+          item.district === appliedFilters.district;
 
-        const response = await fetch(
-          `${API_BASE_URL}/experiences?${params.toString()}`
-        )
+        const matchesMax =
+          !appliedFilters.maxBudget ||
+          item.price <= Number(appliedFilters.maxBudget);
 
-        if (!response.ok) {
-          throw new Error('Could not load experiences. Please try again.')
-        }
-        const data: { items: Experience[]; totalPages: number } =
-          await response.json()
+        const matchesLanguage =
+          appliedFilters.languages.length === 0 ||
+          appliedFilters.languages.some((lang) => item.languages.includes(lang));
 
-        setExperiences(data.items)
-        setTotalPages(data.totalPages || 1)
-      } catch (err) {
-        setError(err instanceof Error ? err.message : 'Something went wrong')
-      } finally {
-        setIsLoading(false)
-      }
+        return matchesCategory && matchesDistrict && matchesMax && matchesLanguage;
+      });
+
+      const sorted = [...filtered].sort((a, b) => {
+        if (sortBy === 'price_asc') return a.price - b.price;
+        if (sortBy === 'price_desc') return b.price - a.price;
+        return 0;
+      });
+
+      const calculatedTotalPages = Math.max(1, Math.ceil(sorted.length / cardsPerPage));
+      const startIndex = (currentPage - 1) * cardsPerPage;
+      const paginatedItems = sorted.slice(startIndex, startIndex + cardsPerPage);
+
+      setExperiences(paginatedItems);
+      setTotalPages(calculatedTotalPages);
+    } catch (err) {
+      setError('Failed to load experiences.');
+    } finally {
+      
+      setIsLoading(false);
     }
+  }
 
-    loadExperiences()
-  }, [appliedFilters, sortBy, currentPage])
+  loadExperiences();
+}, [appliedFilters, sortBy, currentPage, cardsPerPage]);
 
 
-   return (
+
+  return (
     <div className="min-h-screen bg-[#DDE5E0]">
       <Navbar />
 
       <main className="px-4 py-8 lg:px-28">
-      
+
         <nav
           aria-label="Breadcrumb"
           className="mb-4 flex items-center gap-2 text-sm text-gray-600"
@@ -173,7 +177,7 @@ function Experiences(){
           <span className="font-semibold text-gray-900">Experiences</span>
         </nav>
 
-        
+
         <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <h1 className="text-3xl font-bold text-gray-900 lg:text-4xl">
             Discover Experiences
@@ -199,9 +203,9 @@ function Experiences(){
           </div>
         </div>
 
-        
+
         <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[280px_1fr]">
-          
+
           <form
             onSubmit={handleApplyFilters}
             className="space-y-6 rounded-2xl bg-white p-6"
@@ -217,7 +221,7 @@ function Experiences(){
               </button>
             </div>
 
-            
+
             <div>
               <h3 className="mb-3 text-sm font-bold text-gray-800">
                 Categories
@@ -246,7 +250,7 @@ function Experiences(){
               </div>
             </div>
 
-            
+
             <div>
               <label
                 htmlFor="district-select"
@@ -268,7 +272,7 @@ function Experiences(){
               </select>
             </div>
 
-           
+
             <div>
               <h3 className="mb-2 text-sm font-bold text-gray-800">
                 Budget per person (RWF)
@@ -295,7 +299,7 @@ function Experiences(){
               </div>
             </div>
 
-           
+
             <div>
               <h3 className="mb-3 text-sm font-bold text-gray-800">Language</h3>
               <div className="space-y-2.5">
@@ -318,7 +322,7 @@ function Experiences(){
               </div>
             </div>
 
-           
+
             <button
               type="submit"
               className="w-full rounded-xl bg-[#0F6B4B] py-3 text-sm font-bold text-white transition hover:opacity-90"
@@ -327,7 +331,7 @@ function Experiences(){
             </button>
           </form>
 
-                    
+
           <div>
             {isLoading ? (
               <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
@@ -360,7 +364,7 @@ function Experiences(){
               </div>
             ) : (
               <>
-               
+
                 <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
                   {experiences.slice(0, 6).map((experience) => (
                     <Link
@@ -374,27 +378,25 @@ function Experiences(){
                         className="h-48 w-full object-cover"
                       />
                       <div className="p-4">
-                        <span className="inline-block rounded-full bg-green-50 px-2.5 py-0.5 text-xs font-semibold text-[#0F6B4B]">
+                        <span className="inline-block rounded-full bg-amber-600  px-2.5 py-0.5 text-xs font-semibold text-black">
                           {experience.category}
                         </span>
                         <h3 className="mt-2 text-lg font-bold text-gray-900">
                           {experience.title}
                         </h3>
-                        <p className="mt-1.5 line-clamp-2 text-sm text-gray-600">
-                          {experience.description}
-                        </p>
+                       
                         <p className="mt-3 text-xs text-gray-500">
-                          📍 {experience.location}
+                         {experience.location}
                         </p>
                         <p className="mt-2 font-bold text-[#0F6B4B]">
-                          From RWF {experience.price.toLocaleString()} per person
+                          From RWF {experience.price.toLocaleString()} 
                         </p>
                       </div>
                     </Link>
                   ))}
                 </div>
 
-                
+
                 {totalPages > 1 && (
                   <div className="mt-10 flex items-center justify-center gap-2">
                     <button
@@ -414,11 +416,10 @@ function Experiences(){
                           key={pageNumber}
                           type="button"
                           onClick={() => setCurrentPage(pageNumber)}
-                          className={`h-10 w-10 rounded-xl text-sm font-bold transition ${
-                            isCurrent
-                              ? 'bg-[#0F6B4B] text-white'
-                              : 'bg-white text-gray-700 hover:bg-gray-50'
-                          }`}
+                          className={`h-10 w-10 rounded-xl text-sm font-bold transition ${isCurrent
+                            ? 'bg-[#0F6B4B] text-white'
+                            : 'bg-white text-gray-700 hover:bg-gray-50'
+                            }`}
                         >
                           {pageNumber}
                         </button>
@@ -454,5 +455,5 @@ function Experiences(){
 
 export default Experiences
 
-  
+
 

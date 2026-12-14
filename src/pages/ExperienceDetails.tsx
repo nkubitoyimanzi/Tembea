@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import Navbar from '../components/Navbar'
+import { type Experience, MOCK_EXPERIENCES , MOCK_EXPERIENCE_DETAILS} from '../data/mockData'
 
 const API_BASE_URL = 'http://localhost:5000/api'
 
@@ -64,74 +65,58 @@ function ExperienceDetails() {
 
   
   useEffect(() => {
-    async function loadExperienceDetail() {
-      try {
-        setIsLoading(true)
-        setError(null)
-
-        const response = await fetch(`${API_BASE_URL}/experiences/${id}`)
-        if (!response.ok) {
-          throw new Error('Could not load experience details.')
-        }
-
-        const data: ExperienceDetail = await response.json()
-        setExperience(data)
-      } catch (err) {
-        setError(err instanceof Error ? err.message : 'Something went wrong')
-      } finally {
-        setIsLoading(false)
-      }
-    }
-
-    if (id) {
-      loadExperienceDetail()
-    }
-  }, [id])
-
-  
-  async function handleEnquirySubmit(event: React.FormEvent) {
-    event.preventDefault()
-    if (!experience) return
-
+  async function loadExperienceDetail() {
     try {
-      setIsSubmitting(true)
-      setSubmitError(null)
-      setSubmitSuccess(null)
+      setIsLoading(true)
+      setError(null)
+      await new Promise((resolve) => setTimeout(resolve, 500))
 
-      const response = await fetch(`${API_BASE_URL}/enquiries`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          experienceId: experience.id,
-          providerId: experience.provider.id,
-          fullName,
-          contact,
-          date,
-          groupSize,
-          message,
-        }),
-      })
+      const found = MOCK_EXPERIENCE_DETAILS.find(
+        (item) => String(item.id) === String(id)
+      )
 
-      if (!response.ok) {
-        throw new Error('Failed to send enquiry. Please try again.')
+      if (!found) {
+        throw new Error('Experience not found.')
       }
 
-      setSubmitSuccess(
-        'Your enquiry has been sent! The provider will contact you soon.'
-      )
-      setFullName('')
-      setContact('')
-      setDate('')
-      setGroupSize(1)
-      setMessage('')
+      setExperience(found)
     } catch (err) {
-      setSubmitError(
-        err instanceof Error ? err.message : 'Something went wrong'
-      )
+      setError(err instanceof Error ? err.message : 'Something went wrong')
     } finally {
-      setIsSubmitting(false)
+      setIsLoading(false)
     }
   }
+
+  if (id) {
+    loadExperienceDetail()
+  }
+}, [id])
+
+
+  
+async function handleEnquirySubmit(event: React.FormEvent) {
+  event.preventDefault()
+  if (!experience) return
+
+  try {
+    setIsSubmitting(true)
+    setSubmitError(null)
+    setSubmitSuccess(null)
+    await new Promise((resolve) => setTimeout(resolve, 600))
+
+    setSubmitSuccess(
+      'Your enquiry has been sent! The provider will contact you soon.'
+    )
+    setFullName('')
+    setContact('')
+    setDate('')
+    setGroupSize(1)
+    setMessage('')
+  } finally {
+    setIsSubmitting(false)
+  }
+}
+
   return (
     <div className="min-h-screen bg-[#DDE5E0]">
       <Navbar />
@@ -366,7 +351,7 @@ function ExperienceDetails() {
                     <button
                       type="submit"
                       disabled={isSubmitting}
-                      className="w-full rounded-xl bg-[#F26B2A] py-3 font-bold text-white transition hover:opacity-90 disabled:opacity-50"
+                      className="w-full rounded-xl bg-[#0F6B4B] py-3 font-bold text-white transition hover:opacity-90 disabled:opacity-50"
                     >
                       {isSubmitting ? 'Sending...' : 'Send Enquiry'}
                     </button>
@@ -382,7 +367,7 @@ function ExperienceDetails() {
                     )}`}
                     target="_blank"
                     rel="noreferrer"
-                    className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-[#0F6B4B] py-3 font-bold text-white transition hover:opacity-90"
+                    className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-[#25D366] py-3 font-bold text-white transition hover:opacity-90"
                   >
                     Chat on WhatsApp
                   </a>

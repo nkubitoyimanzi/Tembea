@@ -11,6 +11,9 @@ import {
   MOCK_GUIDES,
 } from '../data/mockData'
 
+const simulateDelay = (ms: number) =>
+  new Promise((resolve) => setTimeout(resolve, ms))
+
 
 const API_BASE_URL = 'http://localhost:5000/api'
 
@@ -69,8 +72,8 @@ function getProvinceStyle(text: string) {
     return {
       unselected: 'bg-[#F26B2A] hover:opacity-90',
       selected: 'bg-[#F26B2A] ring-4 ring-[#F26B2A]/40',
-      title: 'text-black',
-      subtitle: 'text-black',
+      title: 'text-white',
+      subtitle: 'text-white/90',
       avatar: 'bg-[#F26B2A] text-white',
     }
   }
@@ -95,8 +98,7 @@ function getInitials(name: string) {
     .slice(0, 2)
 }
 
-const simulateDelay = (ms: number) =>
-  new Promise((resolve) => setTimeout(resolve, ms))
+
 
 function Home() {
   const [search, setSearch] = useState('')
@@ -117,34 +119,34 @@ function Home() {
   const [guidesError, setGuidesError] = useState<string | null>(null)
 
 
-    useEffect(() => {
+  useEffect(() => {
     async function loadProvinces() {
-      await simulateDelay(400)
-      setProvince(MOCK_PROVINCES)
+      try {
+        await simulateDelay(300)
+        setProvince(MOCK_PROVINCES)
+      } catch (err) {
+        console.error('Error loading provinces:', err)
+      }
     }
-
     loadProvinces()
   }, [])
 
-
-
-useEffect(() => {
+  useEffect(() => {
     async function loadGuides() {
       try {
         setIsLoadingGuides(true)
         setGuidesError(null)
-        await simulateDelay(600)
+        await simulateDelay(500)
 
         const filtered =
           selectedProvince === 'All'
             ? MOCK_GUIDES
             : MOCK_GUIDES.filter((guide) =>
-                guide.location
-                  .toLowerCase()
-                  .includes(selectedProvince.toLowerCase())
-              )
+              guide.location
+                .toLowerCase()
+                .includes(selectedProvince.toLowerCase())
+            )
 
-        
         setGuides(filtered.slice(0, 2))
       } catch (err) {
         setGuidesError(
@@ -154,22 +156,20 @@ useEffect(() => {
         setIsLoadingGuides(false)
       }
     }
-
     loadGuides()
   }, [selectedProvince])
-
-
 
   useEffect(() => {
     async function loadExperiences() {
       try {
         setIsLoading(true)
         setError(null)
-        await simulateDelay(700)
+        await simulateDelay(600)
 
         const filtered = MOCK_EXPERIENCES.filter((item) => {
           const matchesCategory =
             selectedInterest === 'All' || item.category === selectedInterest
+
           const matchesSearch =
             !submittedSearch ||
             item.title.toLowerCase().includes(submittedSearch.toLowerCase()) ||
@@ -177,7 +177,6 @@ useEffect(() => {
 
           return matchesCategory && matchesSearch
         })
-     
 
 
         setExperiences(filtered.slice(0, 3))
@@ -187,14 +186,14 @@ useEffect(() => {
         setIsLoading(false)
       }
     }
-
     loadExperiences()
   }, [submittedSearch, selectedInterest])
 
 
 
+
   return (
-    <>
+    <div className="min-h-screen bg-[#DDE5E0]">
       <Navbar />
 
       <main>
@@ -259,9 +258,9 @@ useEffect(() => {
                   key={interest}
                   type="button"
                   onClick={() => setSelectedInterest(interest)}
-                  className={`shrink-0 rounded-full shadow-sm px-4 py-2 transition ${isActive
+                  className={`shrink-0 rounded-full  px-4 py-2 transition ${isActive
                       ? 'border-[#F26B2A] bg-[#F26B2A] text-white'
-                      : 'border-gray-300 hover:border-[#F26B2A] hover:text-[#F26B2A]'
+                      : 'border-gray-300 bg-white text-black hover:border-[#F26B2A] hover:text-[#F26B2A]'
                     }`}
                 >
                   {interest}
@@ -269,6 +268,7 @@ useEffect(() => {
               )
             })}
           </div>
+
 
           {isLoading ? (
             <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-3">
@@ -307,8 +307,7 @@ useEffect(() => {
                     />
                     <div className="p-4">
                       <h3 className="text-xl font-bold">{experience.title}</h3>
-                      
-                      <p className="mt-3 text-sm text-gray-500">{experience.location}</p>
+                      <p className="mt-3 text-sm text-gray-500">{experience.location} - {experience.duration}</p>
                       <p className="mt-2 font-bold text-green-800">
                         From RWF {experience.price.toLocaleString()} per person
                       </p>
@@ -356,7 +355,7 @@ useEffect(() => {
                   }`}
               >
                 <h3 className={`font-bold ${style.title}`}>{province.name}</h3>
-                <p className="mt-1 text-sm text-white">
+                <p className="mt-1 text-sm text-gray-600">
                   {province.districtCount} Districts
                 </p>
               </button>
@@ -389,46 +388,39 @@ useEffect(() => {
             No verified guides found in this province yet.
           </p>
         ) : (
-          <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2">
-  {guides.map((guide) => {
-    const style = getProvinceStyle(guide.location)
+          <div className="mt-6 grid grid-cols-1 gap-2 md:grid-cols-2">
+            {guides.map((guide) => (
+              <article
+                key={guide.id}
+                className="flex items-center gap-4 rounded-2xl shadow-sm bg-white p-4"
+              >
 
-    return (
-      <article
-        key={guide.id}
-        className="flex items-center gap-4 rounded-2xl shadow-sm bg-white p-4"
-      >
-        
-        {guide.avatar ? (
-          <img
-            src={guide.avatar}
-            alt={guide.name}
-            className="h-20 w-20 shrink-0 rounded-full object-cover"
-          />
-        ) : (
-          <div
-            className={`flex h-20 w-20 shrink-0 items-center justify-center rounded-full text-xl font-bold ${style.avatar}`}
-          >
-            {getInitials(guide.name)}
+                <div
+                  className={`flex h-20 w-20 shrink-0 items-center justify-center rounded-full text-xl font-bold ${getProvinceStyle(guide.location).avatar
+                    }`}
+                >
+                  {getInitials(guide.name)}
+                </div>
+
+
+
+                <div>
+                  <h3 className="text-xl font-bold text-gray-900">
+                    {guide.name}
+                  </h3>
+                  <p className="mt-1 text-sm text-gray-500">
+                    {guide.location}
+                  </p>
+
+                  {guide.isVerified && (
+                    <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-800">
+                      ✓ Identity Verified
+                    </span>
+                  )}
+                </div>
+              </article>
+            ))}
           </div>
-        )}
-
-        
-        <div>
-          <h3 className="text-xl font-bold text-gray-900">{guide.name}</h3>
-          <p className="mt-1 text-sm text-gray-500">{guide.location}</p>
-
-          {guide.isVerified && (
-            <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-800">
-              ✓ Identity Verified
-            </span>
-          )}
-        </div>
-      </article>
-    )
-  })}
-</div>
-
         )}
 
       </section>
@@ -469,7 +461,7 @@ useEffect(() => {
 
 
 
-    </>
+    </div>
   )
 }
 

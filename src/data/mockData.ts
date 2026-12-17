@@ -6,6 +6,7 @@ export type Experience = {
   image: string
   description: string
   location: string
+  duration:string
   price: number
   district: string
   languages: string[]
@@ -66,6 +67,7 @@ export const MOCK_EXPERIENCES: Experience[] = [
     image: '/images/nature.png',
     description: 'A guided ride through wetlands and trails with stops to see birds and learn about the park.',
     location: 'Gasabo, Kigali',
+    duration: '3 hrs',
     price: 15000,
   },
   {
@@ -76,7 +78,8 @@ export const MOCK_EXPERIENCES: Experience[] = [
     languages: ['English', 'Français', 'Kinyarwanda'],
     image: '/images/art.png',
     description: 'Meet local artists and discover contemporary Rwandan creativity across Kacyiru studios.',
-    location: 'Kacyiru, Gasabo',
+    location: 'nyamirambo, Gasabo',
+    duration: '2 hrs',
     price: 15000,
   },
   {
@@ -88,6 +91,7 @@ export const MOCK_EXPERIENCES: Experience[] = [
     image: '/images/food.png',
     description: 'Taste local dishes, visit the market, and learn how Rwandan meals are prepared.',
     location: 'Nyamirambo, Nyarugenge',
+    duration: '1 hrs',
     price: 20000,
   },
   {
@@ -99,6 +103,7 @@ export const MOCK_EXPERIENCES: Experience[] = [
     image: '/images/food.png',
     description: 'Walk through royal Rwandan history and meet the traditional Inyambo cattle.',
     location: 'Nyanza, Southern Province',
+    duration: '3 hrs',
     price: 12000,
   },
   {
@@ -110,6 +115,7 @@ export const MOCK_EXPERIENCES: Experience[] = [
     image: '/images/nature.png',
     description: 'Trek volcanic trails and spot golden monkeys with an experienced local tracker.',
     location: 'Kinigi, Musanze',
+    duration: '1.5 hrs',
     price: 35000,
   },
   {
@@ -121,6 +127,7 @@ export const MOCK_EXPERIENCES: Experience[] = [
     image: '/images/city.jpg',
     description: 'Paddle calm shoreline waters and enjoy a lakeside picnic suitable for all ages.',
     location: 'Gisenyi, Rubavu',
+    duration: '3 hrs',
     price: 18000,
   },
   {
@@ -132,6 +139,7 @@ export const MOCK_EXPERIENCES: Experience[] = [
     image: '/images/art.png',
     description: 'Create your own traditional geometric Imigongo artwork alongside master artisans.',
     location: 'Kicukiro, Kigali',
+    duration: '2 hrs',
     price: 22000,
   },
   {
@@ -143,6 +151,7 @@ export const MOCK_EXPERIENCES: Experience[] = [
     image: '/images/food.png',
     description: 'Tour mountain coffee washing stations and taste freshly roasted Rwandan bourbon coffee.',
     location: 'Huye, Southern Province',
+    duration: '2.5 hrs',
     price: 14000,
   },
 

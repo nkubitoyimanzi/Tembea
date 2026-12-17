@@ -2,7 +2,7 @@
 import { useState, useEffect } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import Navbar from '../components/Navbar'
-import { type Experience, MOCK_EXPERIENCES , MOCK_EXPERIENCE_DETAILS} from '../data/mockData'
+import { type Experience, MOCK_EXPERIENCES, MOCK_EXPERIENCE_DETAILS } from '../data/mockData'
 
 const API_BASE_URL = 'http://localhost:5000/api'
 
@@ -20,16 +20,16 @@ type ExperienceDetail = {
   title: string
   category: string
   image: string
-  gallery: string[]      
+  gallery: string[]
   location: string
-  duration: string       
-  maxGroupSize: number    
-  languages: string[]     
+  duration: string
+  maxGroupSize: number
+  languages: string[]
   description: string
-  included: string[]     
-  goodToKnow: string[]    
-  mapQuery: string       
-  price: number          
+  included: string[]
+  goodToKnow: string[]
+  mapQuery: string
+  price: number
   provider: Provider
 }
 
@@ -46,76 +46,76 @@ function getInitials(name: string) {
 function ExperienceDetails() {
   const { id } = useParams<{ id: string }>()
 
-  
+
   const [experience, setExperience] = useState<ExperienceDetail | null>(null)
   const [isLoading, setIsLoading] = useState<boolean>(true)
   const [error, setError] = useState<string | null>(null)
 
- 
+
   const [fullName, setFullName] = useState('')
   const [contact, setContact] = useState('')
   const [date, setDate] = useState('')
   const [groupSize, setGroupSize] = useState(1)
   const [message, setMessage] = useState('')
 
-  
+
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false)
   const [submitSuccess, setSubmitSuccess] = useState<string | null>(null)
   const [submitError, setSubmitError] = useState<string | null>(null)
 
-  
+
   useEffect(() => {
-  async function loadExperienceDetail() {
-    try {
-      setIsLoading(true)
-      setError(null)
-      await new Promise((resolve) => setTimeout(resolve, 500))
+    async function loadExperienceDetail() {
+      try {
+        setIsLoading(true)
+        setError(null)
+        await new Promise((resolve) => setTimeout(resolve, 500))
 
-      const found = MOCK_EXPERIENCE_DETAILS.find(
-        (item) => String(item.id) === String(id)
-      )
+        const found = MOCK_EXPERIENCE_DETAILS.find(
+          (item) => String(item.id) === String(id)
+        )
 
-      if (!found) {
-        throw new Error('Experience not found.')
+        if (!found) {
+          throw new Error('Experience not found.')
+        }
+
+        setExperience(found)
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Something went wrong')
+      } finally {
+        setIsLoading(false)
       }
+    }
 
-      setExperience(found)
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Something went wrong')
+    if (id) {
+      loadExperienceDetail()
+    }
+  }, [id])
+
+
+
+  async function handleEnquirySubmit(event: React.FormEvent) {
+    event.preventDefault()
+    if (!experience) return
+
+    try {
+      setIsSubmitting(true)
+      setSubmitError(null)
+      setSubmitSuccess(null)
+      await new Promise((resolve) => setTimeout(resolve, 600))
+
+      setSubmitSuccess(
+        'Your enquiry has been sent! The provider will contact you soon.'
+      )
+      setFullName('')
+      setContact('')
+      setDate('')
+      setGroupSize(1)
+      setMessage('')
     } finally {
-      setIsLoading(false)
+      setIsSubmitting(false)
     }
   }
-
-  if (id) {
-    loadExperienceDetail()
-  }
-}, [id])
-
-
-  
-async function handleEnquirySubmit(event: React.FormEvent) {
-  event.preventDefault()
-  if (!experience) return
-
-  try {
-    setIsSubmitting(true)
-    setSubmitError(null)
-    setSubmitSuccess(null)
-    await new Promise((resolve) => setTimeout(resolve, 600))
-
-    setSubmitSuccess(
-      'Your enquiry has been sent! The provider will contact you soon.'
-    )
-    setFullName('')
-    setContact('')
-    setDate('')
-    setGroupSize(1)
-    setMessage('')
-  } finally {
-    setIsSubmitting(false)
-  }
-}
 
   return (
     <div className="min-h-screen bg-[#DDE5E0]">
@@ -136,7 +136,7 @@ async function handleEnquirySubmit(event: React.FormEvent) {
           </div>
         ) : (
           <>
-            
+
             <nav
               aria-label="Breadcrumb"
               className="mb-6 flex flex-wrap items-center gap-2 text-sm text-gray-600"
@@ -157,9 +157,9 @@ async function handleEnquirySubmit(event: React.FormEvent) {
               </span>
             </nav>
 
-            
+
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              
+
               <div className="overflow-hidden rounded-2xl bg-white">
                 <img
                   src={experience.image}
@@ -168,7 +168,7 @@ async function handleEnquirySubmit(event: React.FormEvent) {
                 />
               </div>
 
-             
+
               <div className="grid grid-cols-2 gap-3 rounded-2xl bg-white p-3">
                 {experience.gallery.slice(0, 4).map((photoUrl, index) => (
                   <img
@@ -181,21 +181,21 @@ async function handleEnquirySubmit(event: React.FormEvent) {
               </div>
             </div>
 
-          
+
             <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-[1.5fr_1fr]">
-              
+
               <div className="space-y-6">
-                
+
                 <span className="inline-block rounded-full bg-[#F26B2A] px-4 py-1.5 text-xs font-bold text-white">
                   {experience.category}
                 </span>
 
-               
+
                 <h2 className="text-3xl font-bold text-gray-900 lg:text-4xl">
                   {experience.title}
                 </h2>
 
-                
+
                 <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm font-medium text-gray-700">
                   <span>📍 {experience.location}</span>
                   <span>⏱ {experience.duration}</span>
@@ -203,14 +203,14 @@ async function handleEnquirySubmit(event: React.FormEvent) {
                   <span>🗣 {experience.languages.join(', ')}</span>
                 </div>
 
-                
+
                 <p className="text-base leading-relaxed text-gray-700">
                   {experience.description}
                 </p>
 
-                
+
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                  
+
                   <div className="rounded-2xl bg-white p-6">
                     <h3 className="text-lg font-bold text-gray-900">
                       What&apos;s included
@@ -222,7 +222,7 @@ async function handleEnquirySubmit(event: React.FormEvent) {
                     </ul>
                   </div>
 
-                  
+
                   <div className="rounded-2xl bg-white p-6">
                     <h3 className="text-lg font-bold text-gray-900">
                       Good to know
@@ -235,26 +235,36 @@ async function handleEnquirySubmit(event: React.FormEvent) {
                   </div>
                 </div>
 
-                
-                <div className="overflow-hidden rounded-2xl bg-white p-4">
-                  <h3 className="mb-3 text-lg font-bold text-gray-900">
-                    Location: {experience.mapQuery}
-                  </h3>
-                  <iframe
-                    title={`Map of ${experience.mapQuery}`}
-                    src={`https://google.com{encodeURIComponent(
-                      experience.mapQuery
-                    )}&output=embed`}
-                    className="h-64 w-full rounded-xl border-0"
-                    loading="lazy"
-                  />
-                </div>
-              </div>
-              
 
-                
+                {(() => {
+                  const baseUrl = ['https://www.google.com/maps'].join('')
+                  const mapUrl = `${baseUrl}?q=${encodeURIComponent(
+                    experience.mapQuery
+                  )}&output=embed`
+
+                  return (
+                    <div className="overflow-hidden rounded-2xl bg-white p-4">
+                      <h3 className="mb-3 text-lg font-bold text-gray-900">
+                        Location: {experience.mapQuery}
+                      </h3>
+                      <iframe
+                        title={`Map of ${experience.mapQuery}`}
+                        src={mapUrl}
+                        className="h-64 w-full rounded-xl border-0"
+                        loading="lazy"
+                      />
+                    </div>
+                  )
+                })()}
+
+
+
+              </div>
+
+
+
               <div className="space-y-6">
-                
+
                 <div className="rounded-2xl bg-white p-6">
                   <p className="text-sm text-gray-500">Indicative price</p>
                   <p className="mt-1 text-2xl font-bold text-[#0F6B4B]">
@@ -357,7 +367,7 @@ async function handleEnquirySubmit(event: React.FormEvent) {
                     </button>
                   </form>
 
-                  
+
                   <a
                     href={`https://wa.me/{experience.provider.whatsapp.replace(
                       /\D/g,
@@ -373,7 +383,7 @@ async function handleEnquirySubmit(event: React.FormEvent) {
                   </a>
                 </div>
 
-                
+
                 <div className="rounded-2xl bg-white p-6">
                   <p className="text-xs font-semibold tracking-wider text-gray-400 uppercase">
                     Hosted by
@@ -425,5 +435,4 @@ async function handleEnquirySubmit(event: React.FormEvent) {
 }
 
 export default ExperienceDetails
-
 

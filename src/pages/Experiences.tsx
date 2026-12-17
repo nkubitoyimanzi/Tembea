@@ -378,7 +378,7 @@ useEffect(() => {
                         className="h-48 w-full object-cover"
                       />
                       <div className="p-4">
-                        <span className="inline-block rounded-full bg-amber-600  px-2.5 py-0.5 text-xs font-semibold text-black">
+                        <span className="inline-block rounded-full bg-[#0F6B4B]/10  px-2.5 py-0.5 text-xs font-semibold text-black">
                           {experience.category}
                         </span>
                         <h3 className="mt-2 text-lg font-bold text-gray-900">
@@ -454,6 +454,5 @@ useEffect(() => {
 }
 
 export default Experiences
-
 
 
